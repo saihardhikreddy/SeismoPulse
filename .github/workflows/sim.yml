@@ -13,3 +13,13 @@ jobs:
       # (Figures are not compared: PNG bytes vary with the matplotlib version.)
       - run: cd sim && python seismopulse_sim.py > /dev/null
       - run: git diff --exit-code docs/results.json
+
+  firmware:
+    # The sketch must build for the board the README names (Nano, ATmega328P) and fit its 2 KB of RAM;
+    # the compile step fails if it doesn't.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+      - run: arduino-cli core update-index && arduino-cli core install arduino:avr
+      - run: arduino-cli compile --warnings default --fqbn arduino:avr:nano:cpu=atmega328old firmware/SeismoPulse
