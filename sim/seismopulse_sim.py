@@ -173,11 +173,14 @@ def calibrate(est, cal_t, two_point, b_pop=-55.0):
     b = b_pop; a = m1 - b * l1
     if two_point:
         # As handleSerial() in the firmware: fit a slope only when ln(PTT) moved by more than
-        # 0.03 between the readings (a near-zero step would blow the slope up), clamp it to the
+        # 0.03 between the readings (a near-zero step would blow the slope up), keep the old
+        # slope when the fit is not negative (BP and PTT moved the same way), clamp it to the
         # firmware's -150..-10 mmHg range, and anchor the offset on the newer reading.
         m2 = truth_at(cal_t[1], MAP); l2 = ln_at(cal_t[1])
         if abs(l2 - l1) > CAL_MIN_LN_STEP:
-            b = float(np.clip((m2 - m1) / (l2 - l1), *CAL_SLOPE_RANGE))
+            fit = (m2 - m1) / (l2 - l1)
+            if fit < 0:
+                b = float(np.clip(fit, *CAL_SLOPE_RANGE))
         a = m2 - b * l2
     return a + b * lnp, a, b
 

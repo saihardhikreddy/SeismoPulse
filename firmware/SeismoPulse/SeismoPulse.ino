@@ -106,8 +106,17 @@ void handleSerial() {
   float map_ = dbp + (sbp - dbp) / 3.0f, lnP = log(pttEma);
   pulsePress = sbp - dbp;
   if (haveCal1 && fabs(lnP - cal1Ln) > 0.03f) {    // two-point: fit slope
-    calB = (map_ - cal1Map) / (lnP - cal1Ln);
-    calB = constrain(calB, -150.0f, -10.0f);
+    float b = (map_ - cal1Map) / (lnP - cal1Ln);
+    if (b >= 0) {
+      // BP and PTT moved the same way (higher BP with a longer PTT): that is a wrong AO pick or a
+      // misread cuff, not physiology. Clamping it to -10 used to accept it as a "fitted" slope
+      // that left MAP almost flat; keep the slope we had instead.
+      Serial.println(F("# BP and PTT moved the same way: slope not fitted, kept the old one."));
+      Serial.println(F("# Check both sensors and the cuff, then take the second reading again."));
+    } else {
+      calB = constrain(b, -150.0f, -10.0f);
+      if (calB != b) Serial.println(F("# fitted slope outside -150..-10, clamped"));
+    }
   } else if (haveCal1) {
     // PTT changed by under ~3 %, too little to fit a slope from: say so, rather than letting
     // a second reading look like a successful two-point calibration.
