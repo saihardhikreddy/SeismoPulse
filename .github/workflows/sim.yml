@@ -13,6 +13,8 @@ jobs:
       # (Figures are not compared: PNG bytes vary with the matplotlib version.)
       - run: cd sim && python seismopulse_sim.py > /dev/null
       - run: git diff --exit-code docs/results.json
+      # ...and the README's results table must quote those numbers.
+      - run: python sim/check_readme.py
 
   firmware:
     # The sketch must build for the board the README names (Nano, ATmega328P) and fit its 2 KB of RAM;

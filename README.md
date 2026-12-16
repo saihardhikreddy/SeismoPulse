@@ -121,6 +121,7 @@ It then runs a **port of the firmware pipeline**. A conventional **ECG-style PAT
 ```bash
 pip install -r sim/requirements.txt
 python sim/seismopulse_sim.py        # writes docs/fig_*.png and docs/results.json
+python sim/check_readme.py           # checks the results table above against results.json
 ```
 
 Firmware: open `firmware/SeismoPulse/SeismoPulse.ino` in the Arduino IDE (board **Arduino Nano**, processor **ATmega328P (Old Bootloader)** for most CH340 clones), upload, then open the Serial Monitor or Serial Plotter at 115200 baud.
