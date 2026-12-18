@@ -17,8 +17,10 @@ def expected_cells(r):
     scg, pat = "SeismoPulse_SCG_PTT", "ECG_style_PAT"
 
     def loa(key):
+        # The upper limit carries its own sign. A hard-coded "+" turned a negative upper limit
+        # (a calibration that reads low everywhere) into "+−1.2", which no README could match.
         lo, hi = r[key]["LoA_mmHg"]
-        return f"{lo:.1f} to +{hi:.1f} mmHg".replace("-", "−")
+        return f"{lo:.1f} to {hi:+.1f} mmHg".replace("-", "−")
 
     return [
         f"Metric (30 min, {r['beats_true']} beats)",
