@@ -40,7 +40,14 @@ def main():
         results = json.load(f)
     with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
         readme = f.read()
-    missing = [cell for cell in expected_cells(results) if cell not in readme]
+    try:
+        cells = expected_cells(results)
+    except KeyError as e:
+        # A results.json from an older simulation (or a hand edit) used to end in a bare KeyError
+        # traceback; say which entry is missing and how to regenerate the file instead.
+        print(f"docs/results.json has no {e.args[0]!r} entry; re-run: cd sim && python seismopulse_sim.py")
+        return 1
+    missing = [cell for cell in cells if cell not in readme]
     for cell in missing:
         print(f"README.md is out of date: expected to find {cell!r}")
     return 1 if missing else 0

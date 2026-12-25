@@ -1,9 +1,12 @@
 """Tests for check_readme.py (run: python -m unittest discover -s sim -p 'test_*.py')."""
 
 import copy
+import io
 import json
 import os
 import unittest
+from contextlib import redirect_stdout
+from unittest import mock
 
 import check_readme
 
@@ -36,6 +39,15 @@ class ExpectedCellsTest(unittest.TestCase):
         missing = [c for c in check_readme.expected_cells(r) if c not in readme]
         self.assertEqual(len(missing), 1)
         self.assertIn(str(r["beats_detected"]), missing[0])
+
+    def test_missing_results_entry_is_reported_not_raised(self):
+        r = copy.deepcopy(RESULTS)
+        del r["ECG_style_PAT/one_point"]
+        out = io.StringIO()
+        with mock.patch("json.load", return_value=r), redirect_stdout(out):
+            self.assertEqual(check_readme.main(), 1)
+        self.assertIn("'ECG_style_PAT/one_point'", out.getvalue())
+        self.assertIn("seismopulse_sim.py", out.getvalue())
 
 
 if __name__ == "__main__":
