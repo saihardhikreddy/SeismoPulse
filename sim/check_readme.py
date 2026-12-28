@@ -32,6 +32,8 @@ def expected_cells(r):
         f"| {loa(scg + '/two_point')} | {loa(pat + '/two_point')} |",
         f"| {r[scg + '/one_point']['MAE_mmHg']:.2f} mmHg | {r[pat + '/one_point']['MAE_mmHg']:.2f} mmHg |",
         f"| {r[scg + '/one_point']['r']:.3f} | {r[pat + '/one_point']['r']:.3f} |",
+        # The protocol paragraph quotes the true MAP range, which the table check never covered.
+        f"MAP ranges from {r['MAP_range_true'][0]:.0f} to {r['MAP_range_true'][1]:.0f} mmHg",
     ]
 
 
