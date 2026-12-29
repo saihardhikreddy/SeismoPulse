@@ -34,6 +34,7 @@ const uint16_t RR_MIN_MS    = 330, RR_MAX_MS  = 1500;   // 40..180 bpm
 const float    PULSE_PRESS  = 40.0f;               // default SBP-DBP until calibrated
 const uint8_t  REJECTS_TO_RESEED = 8;              // plausible beats in a row that disagree with pttEma
 const uint8_t  CAL_MIN_GOOD = 5;                   // accepted beats in a row before a cuff reading is taken
+const float    CAL_MIN_MAP_STEP = 5.0f;            // mmHg of MAP change needed to fit a two-point slope
 
 // ---------------- state ----------------
 int16_t  scgBuf[BUF_N];
@@ -105,7 +106,14 @@ void handleSerial() {
   }
   float map_ = dbp + (sbp - dbp) / 3.0f, lnP = log(pttEma);
   pulsePress = sbp - dbp;
-  if (haveCal1 && fabs(lnP - cal1Ln) > 0.03f) {    // two-point: fit slope
+  if (haveCal1 && fabs(lnP - cal1Ln) > 0.03f && fabs(map_ - cal1Map) < CAL_MIN_MAP_STEP) {
+    // PTT moved but the cuff says BP did not (within a cuff's own few-mmHg error): the slope
+    // would be fitted to cuff noise. A second reading at the same BP used to come out as
+    // b = 0 and was reported as "BP and PTT moved the same way", which sent people checking
+    // the sensors; say what happened instead.
+    Serial.println(F("# BP barely changed since the last reading: kept the old slope (one-point)."));
+    Serial.println(F("# For two-point, raise the BP more (exercise) before the second cuff reading."));
+  } else if (haveCal1 && fabs(lnP - cal1Ln) > 0.03f) {    // two-point: fit slope
     float b = (map_ - cal1Map) / (lnP - cal1Ln);
     if (b >= 0) {
       // BP and PTT moved the same way (higher BP with a longer PTT): that is a wrong AO pick or a
