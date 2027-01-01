@@ -8,8 +8,15 @@ Run from anywhere: python sim/check_readme.py
 import json
 import os
 import sys
+from decimal import ROUND_HALF_UP, Decimal
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+
+
+def whole(x):
+    """x rounded to a whole number the way a person writes it: 114.5 -> "115". Python's format
+    rounds halves to even ("114"), so a README quoting 115 ms would never have matched."""
+    return str(Decimal(str(x)).quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
 def expected_cells(r):
@@ -33,7 +40,10 @@ def expected_cells(r):
         f"| {r[scg + '/one_point']['MAE_mmHg']:.2f} mmHg | {r[pat + '/one_point']['MAE_mmHg']:.2f} mmHg |",
         f"| {r[scg + '/one_point']['r']:.3f} | {r[pat + '/one_point']['r']:.3f} |",
         # The protocol paragraph quotes the true MAP range, which the table check never covered.
-        f"MAP ranges from {r['MAP_range_true'][0]:.0f} to {r['MAP_range_true'][1]:.0f} mmHg",
+        f"MAP ranges from {whole(r['MAP_range_true'][0])} to {whole(r['MAP_range_true'][1])} mmHg",
+        # So do the PEP range and the population slope used by one-point calibration.
+        f"PEP that varies from {whole(r['PEP_range_ms'][0])} to {whole(r['PEP_range_ms'][1])} ms",
+        f"population slope ({whole(r[scg + '/one_point']['slope_b'])})".replace("-", "−"),
     ]
 
 
